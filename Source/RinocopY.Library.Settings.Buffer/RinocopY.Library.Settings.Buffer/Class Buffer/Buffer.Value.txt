@@ -1,0 +1,451 @@
+' ================================================================================
+' RinocopY.Library.Settings.Buffer
+' Copyright (c) 2026 Severino Remus / RinocopY
+' Alle Rechte vorbehalten. / All rights reserved.
+'
+' Diese Datei ist Bestandteil von RinocopY.Library.Settings.Buffer.
+' Weitere Informationen befinden sich in der Datei LICENSE.md.
+'
+' This file is part of RinocopY.Library.Settings.Buffer.
+' For more information, see the LICENSE.md file.
+' ================================================================================
+
+Partial Public Class Buffer
+
+    Partial Public Class Value
+
+        Public Shared Function [Set](_Settings_ As Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, Object))), _BufferKeyPath_ As String, _BufferValueName_ As String, _BufferValueData_ As Object, _BufferValueKind_ As Buffer.ValueKind) As Buffer.Value.Result.Set
+
+            Try
+
+                If _Settings_ Is Nothing = True Then
+
+                    Return Buffer.Value.Result.Set.InvalidSettings
+
+                End If
+
+                If _BufferKeyPath_ Is Nothing = True Then
+
+                    Return Buffer.Value.Result.Set.InvalidKeyPath
+
+                End If
+
+                If _BufferValueName_ Is Nothing = True Then
+
+                    Return Buffer.Value.Result.Set.InvalidValueName
+
+                End If
+
+                Dim _CleanKeyPath_ As String = _BufferKeyPath_.Trim().Replace("/", "\")
+
+                If _CleanKeyPath_ = String.Empty Then
+
+                    _CleanKeyPath_ = "\"
+
+                End If
+
+                If _CleanKeyPath_.StartsWith("\") = False Then
+
+                    _CleanKeyPath_ = "\" & _CleanKeyPath_.Trim("\"c)
+
+                End If
+
+                If _CleanKeyPath_ <> "\" AndAlso _CleanKeyPath_.EndsWith("\") = True AndAlso _CleanKeyPath_.Trim("\"c) <> String.Empty Then
+
+                    _CleanKeyPath_ = "\" & _CleanKeyPath_.Trim("\"c)
+
+                End If
+
+                If _Settings_.ContainsKey(_CleanKeyPath_) = False Then
+
+                    Return Buffer.Value.Result.Set.KeyNotFound
+
+                End If
+
+                Dim _ValueDictionary_ As New Dictionary(Of String, Object)(StringComparer.OrdinalIgnoreCase)
+
+                Select Case _BufferValueKind_
+
+                    Case Buffer.ValueKind.String, Buffer.ValueKind.ExpandString
+
+                        If _BufferValueData_ Is Nothing = True Then
+
+                            Return Buffer.Value.Result.Set.InvalidValueData
+
+                        End If
+
+                        _ValueDictionary_("Data") = CStr(_BufferValueData_)
+
+                    Case Buffer.ValueKind.DWord
+
+                        _ValueDictionary_("Data") = CInt(_BufferValueData_)
+
+                    Case Buffer.ValueKind.QWord
+
+                        _ValueDictionary_("Data") = CLng(_BufferValueData_)
+
+                    Case Buffer.ValueKind.Binary
+
+                        Dim _Bytes_ As Byte() = TryCast(_BufferValueData_, Byte())
+
+                        If _Bytes_ Is Nothing = True Then
+
+                            Return Buffer.Value.Result.Set.InvalidValueData
+
+                        End If
+
+                        _ValueDictionary_("Data") = DirectCast(_Bytes_.Clone(), Byte())
+
+                    Case Buffer.ValueKind.MultiString
+
+                        Dim _Strings_ As String() = TryCast(_BufferValueData_, String())
+
+                        If _Strings_ Is Nothing = True Then
+
+                            Return Buffer.Value.Result.Set.InvalidValueData
+
+                        End If
+
+                        _ValueDictionary_("Data") = DirectCast(_Strings_.Clone(), String())
+
+                    Case Else
+
+                        Return Buffer.Value.Result.Set.InvalidValueKind
+
+                End Select
+
+                _ValueDictionary_("Type") = _BufferValueKind_.ToString()
+
+                _Settings_(_CleanKeyPath_)(_BufferValueName_) = _ValueDictionary_
+
+                Return Buffer.Value.Result.Set.Success
+
+            Catch _Exception_ As System.Exception
+
+                Return Buffer.Value.Result.Set.Error
+
+            End Try
+
+        End Function
+
+        Public Shared Function [Get](_Settings_ As Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, Object))), _BufferKeyPath_ As String, _BufferValueName_ As String) As Object
+
+            Try
+
+                If _Settings_ Is Nothing = True OrElse _BufferKeyPath_ Is Nothing = True OrElse _BufferValueName_ Is Nothing = True Then
+
+                    Return Nothing
+
+                End If
+
+                Dim _CleanKeyPath_ As String = _BufferKeyPath_.Trim().Replace("/", "\")
+
+                If _CleanKeyPath_ = String.Empty Then
+
+                    _CleanKeyPath_ = "\"
+
+                End If
+
+                If _CleanKeyPath_.StartsWith("\") = False Then
+
+                    _CleanKeyPath_ = "\" & _CleanKeyPath_.Trim("\"c)
+
+                End If
+
+                If _CleanKeyPath_ <> "\" AndAlso _CleanKeyPath_.EndsWith("\") = True AndAlso _CleanKeyPath_.Trim("\"c) <> String.Empty Then
+
+                    _CleanKeyPath_ = "\" & _CleanKeyPath_.Trim("\"c)
+
+                End If
+
+                If _Settings_.ContainsKey(_CleanKeyPath_) = False Then
+
+                    Return Nothing
+
+                End If
+
+                If _Settings_(_CleanKeyPath_).ContainsKey(_BufferValueName_) = False Then
+
+                    Return Nothing
+
+                End If
+
+                If _Settings_(_CleanKeyPath_)(_BufferValueName_).ContainsKey("Data") = False Then
+
+                    Return Nothing
+
+                End If
+
+                Return _Settings_(_CleanKeyPath_)(_BufferValueName_)("Data")
+
+            Catch _Exception_ As System.Exception
+
+                Return Nothing
+
+            End Try
+
+        End Function
+
+        Public Shared Function [GetValueKind](_Settings_ As Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, Object))), _BufferKeyPath_ As String, _BufferValueName_ As String) As Buffer.ValueKind?
+
+            Try
+
+                If _Settings_ Is Nothing = True OrElse _BufferKeyPath_ Is Nothing = True OrElse _BufferValueName_ Is Nothing = True Then
+
+                    Return Nothing
+
+                End If
+
+                Dim _CleanKeyPath_ As String = _BufferKeyPath_.Trim().Replace("/", "\")
+
+                If _CleanKeyPath_ = String.Empty Then
+
+                    _CleanKeyPath_ = "\"
+
+                End If
+
+                If _CleanKeyPath_.StartsWith("\") = False Then
+
+                    _CleanKeyPath_ = "\" & _CleanKeyPath_.Trim("\"c)
+
+                End If
+
+                If _CleanKeyPath_ <> "\" AndAlso _CleanKeyPath_.EndsWith("\") = True AndAlso _CleanKeyPath_.Trim("\"c) <> String.Empty Then
+
+                    _CleanKeyPath_ = "\" & _CleanKeyPath_.Trim("\"c)
+
+                End If
+
+                If _Settings_.ContainsKey(_CleanKeyPath_) = False Then
+
+                    Return Nothing
+
+                End If
+
+                If _Settings_(_CleanKeyPath_).ContainsKey(_BufferValueName_) = False Then
+
+                    Return Nothing
+
+                End If
+
+                If _Settings_(_CleanKeyPath_)(_BufferValueName_).ContainsKey("Type") = False Then
+
+                    Return Nothing
+
+                End If
+
+                Dim _TypeText_ As String = CStr(_Settings_(_CleanKeyPath_)(_BufferValueName_)("Type"))
+
+                Return CType([Enum].Parse(GetType(Buffer.ValueKind), _TypeText_), Buffer.ValueKind)
+
+            Catch _Exception_ As System.Exception
+
+                Return Nothing
+
+            End Try
+
+        End Function
+
+        Public Shared Function [Delete](_Settings_ As Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, Object))), _BufferKeyPath_ As String, _BufferValueName_ As String) As Buffer.Value.Result.Delete
+
+            Try
+
+                If _Settings_ Is Nothing = True Then
+
+                    Return Buffer.Value.Result.Delete.InvalidSettings
+
+                End If
+
+                If _BufferKeyPath_ Is Nothing = True Then
+
+                    Return Buffer.Value.Result.Delete.InvalidKeyPath
+
+                End If
+
+                If _BufferValueName_ Is Nothing = True Then
+
+                    Return Buffer.Value.Result.Delete.InvalidValueName
+
+                End If
+
+                Dim _CleanKeyPath_ As String = _BufferKeyPath_.Trim().Replace("/", "\")
+
+                If _CleanKeyPath_ = String.Empty Then
+
+                    _CleanKeyPath_ = "\"
+
+                End If
+
+                If _CleanKeyPath_.StartsWith("\") = False Then
+
+                    _CleanKeyPath_ = "\" & _CleanKeyPath_.Trim("\"c)
+
+                End If
+
+                If _CleanKeyPath_ <> "\" AndAlso _CleanKeyPath_.EndsWith("\") = True AndAlso _CleanKeyPath_.Trim("\"c) <> String.Empty Then
+
+                    _CleanKeyPath_ = "\" & _CleanKeyPath_.Trim("\"c)
+
+                End If
+
+                If _Settings_.ContainsKey(_CleanKeyPath_) = False Then
+
+                    Return Buffer.Value.Result.Delete.KeyNotFound
+
+                End If
+
+                If _Settings_(_CleanKeyPath_).ContainsKey(_BufferValueName_) = False Then
+
+                    Return Buffer.Value.Result.Delete.ValueNotFound
+
+                End If
+
+                _Settings_(_CleanKeyPath_).Remove(_BufferValueName_)
+
+                Return Buffer.Value.Result.Delete.Success
+
+            Catch _Exception_ As System.Exception
+
+                Return Buffer.Value.Result.Delete.Error
+
+            End Try
+
+        End Function
+
+        Public Shared Function [Exists](_Settings_ As Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, Object))), _BufferKeyPath_ As String, _BufferValueName_ As String) As Buffer.Value.Result.Exists
+
+            Try
+
+                If _Settings_ Is Nothing = True Then
+
+                    Return Buffer.Value.Result.Exists.InvalidSettings
+
+                End If
+
+                If _BufferKeyPath_ Is Nothing = True Then
+
+                    Return Buffer.Value.Result.Exists.InvalidKeyPath
+
+                End If
+
+                If _BufferValueName_ Is Nothing = True Then
+
+                    Return Buffer.Value.Result.Exists.InvalidValueName
+
+                End If
+
+                Dim _CleanKeyPath_ As String = _BufferKeyPath_.Trim().Replace("/", "\")
+
+                If _CleanKeyPath_ = String.Empty Then
+
+                    _CleanKeyPath_ = "\"
+
+                End If
+
+                If _CleanKeyPath_.StartsWith("\") = False Then
+
+                    _CleanKeyPath_ = "\" & _CleanKeyPath_.Trim("\"c)
+
+                End If
+
+                If _CleanKeyPath_ <> "\" AndAlso _CleanKeyPath_.EndsWith("\") = True AndAlso _CleanKeyPath_.Trim("\"c) <> String.Empty Then
+
+                    _CleanKeyPath_ = "\" & _CleanKeyPath_.Trim("\"c)
+
+                End If
+
+                If _Settings_.ContainsKey(_CleanKeyPath_) = False Then
+
+                    Return Buffer.Value.Result.Exists.KeyNotFound
+
+                End If
+
+                If _Settings_(_CleanKeyPath_).ContainsKey(_BufferValueName_) = True Then
+
+                    Return Buffer.Value.Result.Exists.Exists
+
+                End If
+
+                Return Buffer.Value.Result.Exists.NotExists
+
+            Catch _Exception_ As System.Exception
+
+                Return Buffer.Value.Result.Exists.Error
+
+            End Try
+
+        End Function
+
+        Public Shared Function [GetValueNames](_Settings_ As Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, Object))), _BufferKeyPath_ As String) As List(Of String)
+
+            Try
+
+                If _Settings_ Is Nothing = True OrElse _BufferKeyPath_ Is Nothing = True Then
+
+                    Return Nothing
+
+                End If
+
+                Dim _CleanKeyPath_ As String = _BufferKeyPath_.Trim().Replace("/", "\")
+
+                If _CleanKeyPath_ = String.Empty Then
+
+                    _CleanKeyPath_ = "\"
+
+                End If
+
+                If _CleanKeyPath_.StartsWith("\") = False Then
+
+                    _CleanKeyPath_ = "\" & _CleanKeyPath_.Trim("\"c)
+
+                End If
+
+                If _CleanKeyPath_ <> "\" AndAlso _CleanKeyPath_.EndsWith("\") = True AndAlso _CleanKeyPath_.Trim("\"c) <> String.Empty Then
+
+                    _CleanKeyPath_ = "\" & _CleanKeyPath_.Trim("\"c)
+
+                End If
+
+                If _Settings_.ContainsKey(_CleanKeyPath_) = False Then
+
+                    Return Nothing
+
+                End If
+
+                Dim _ValueNames_ As New List(Of String)
+
+                For Each _ValueName_ As String In _Settings_(_CleanKeyPath_).Keys
+
+                    _ValueNames_.Add(_ValueName_)
+
+                Next
+
+                _ValueNames_.Sort(StringComparer.OrdinalIgnoreCase)
+
+                Return _ValueNames_
+
+            Catch _Exception_ As System.Exception
+
+                Return Nothing
+
+            End Try
+
+        End Function
+
+        Public Shared Function [GetValueCount](_Settings_ As Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, Object))), _BufferKeyPath_ As String) As Integer?
+
+            Dim _ValueNames_ As List(Of String) = Buffer.Value.GetValueNames(_Settings_, _BufferKeyPath_)
+
+            If _ValueNames_ Is Nothing = True Then
+
+                Return Nothing
+
+            End If
+
+            Return _ValueNames_.Count
+
+        End Function
+
+    End Class
+
+End Class

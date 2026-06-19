@@ -1,0 +1,115 @@
+' ================================================================================
+' RinocopY.Library.Settings.Buffer
+' Copyright (c) 2026 Severino Remus / RinocopY
+' Alle Rechte vorbehalten. / All rights reserved.
+'
+' Diese Datei ist Bestandteil von RinocopY.Library.Settings.Buffer.
+' Weitere Informationen befinden sich in der Datei LICENSE.md.
+'
+' This file is part of RinocopY.Library.Settings.Buffer.
+' For more information, see the LICENSE.md file.
+' ================================================================================
+
+Partial Public Class Buffer
+
+    Public Shared Function [Create]() As Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, Object)))
+
+        Try
+
+            Dim _Settings_ As New Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, Object)))(StringComparer.OrdinalIgnoreCase)
+
+            _Settings_("\") = New Dictionary(Of String, Dictionary(Of String, Object))(StringComparer.OrdinalIgnoreCase)
+
+            Return _Settings_
+
+        Catch _Exception_ As System.Exception
+
+            Return Nothing
+
+        End Try
+
+    End Function
+
+    Public Shared Function [Clear](_Settings_ As Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, Object)))) As Buffer.Result.Clear
+
+        Try
+
+            If _Settings_ Is Nothing = True Then
+
+                Return Buffer.Result.Clear.InvalidSettings
+
+            End If
+
+            _Settings_.Clear()
+
+            _Settings_("\") = New Dictionary(Of String, Dictionary(Of String, Object))(StringComparer.OrdinalIgnoreCase)
+
+            Return Buffer.Result.Clear.Success
+
+        Catch _Exception_ As System.Exception
+
+            Return Buffer.Result.Clear.Error
+
+        End Try
+
+    End Function
+
+    Public Shared Function [Clone](_Settings_ As Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, Object)))) As Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, Object)))
+
+        Try
+
+            If _Settings_ Is Nothing = True Then
+
+                Return Nothing
+
+            End If
+
+            Dim _ClonedSettings_ As New Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, Object)))(StringComparer.OrdinalIgnoreCase)
+
+            For Each _KeyPath_ As String In _Settings_.Keys
+
+                Dim _ClonedValues_ As New Dictionary(Of String, Dictionary(Of String, Object))(StringComparer.OrdinalIgnoreCase)
+
+                For Each _ValueName_ As String In _Settings_(_KeyPath_).Keys
+
+                    Dim _ClonedValue_ As New Dictionary(Of String, Object)(StringComparer.OrdinalIgnoreCase)
+
+                    For Each _FieldName_ As String In _Settings_(_KeyPath_)(_ValueName_).Keys
+
+                        Dim _FieldData_ As Object = _Settings_(_KeyPath_)(_ValueName_)(_FieldName_)
+
+                        If TypeOf _FieldData_ Is Byte() Then
+
+                            _ClonedValue_(_FieldName_) = DirectCast(DirectCast(_FieldData_, Byte()).Clone(), Byte())
+
+                        ElseIf TypeOf _FieldData_ Is String() Then
+
+                            _ClonedValue_(_FieldName_) = DirectCast(DirectCast(_FieldData_, String()).Clone(), String())
+
+                        Else
+
+                            _ClonedValue_(_FieldName_) = _FieldData_
+
+                        End If
+
+                    Next
+
+                    _ClonedValues_(_ValueName_) = _ClonedValue_
+
+                Next
+
+                _ClonedSettings_(_KeyPath_) = _ClonedValues_
+
+            Next
+
+            Return _ClonedSettings_
+
+        Catch _Exception_ As System.Exception
+
+            Return Nothing
+
+        End Try
+
+    End Function
+
+End Class
